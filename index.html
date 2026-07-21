@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>¿Nos vamos de ruta? 🚵</title>
+<style>
+  :root{
+    --verde-oscuro:#2f5233;
+    --verde:#4f7942;
+    --verde-claro:#8fbf7f;
+    --tierra:#7a5230;
+    --tierra-claro:#d9c2a6;
+    --crema:#faf6ef;
+    --texto:#33301f;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background:linear-gradient(to bottom, #cfe8d8 0%, #eef3e6 45%, #f7f1e6 100%);
+    color:var(--texto);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:24px 16px 120px;
+    overflow-x:hidden;
+  }
+
+  .container{
+    width:100%;
+    max-width:460px;
+    background:var(--crema);
+    border-radius:22px;
+    box-shadow:0 12px 30px rgba(47,82,51,0.18);
+    padding:28px 22px 32px;
+    border:2px solid var(--verde-claro);
+    position:relative;
+    z-index:2;
+  }
+
+  .header{ text-align:center; margin-bottom:22px; }
+  .icon-row{ font-size:34px; margin-bottom:6px; letter-spacing:4px; }
+  h1{
+    font-size:1.5rem;
+    margin:6px 0 8px;
+    color:var(--verde-oscuro);
+    line-height:1.25;
+  }
+  .subtitle{
+    margin:0;
+    font-size:0.95rem;
+    color:#5a5540;
+  }
+
+  .day-selector{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin:22px 0 10px;
+  }
+  .day-selector.shake{ animation:shake 0.4s; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(6px); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(4px); }
+  }
+
+  .day-chip{
+    flex:0 0 auto;
+    min-width:64px;
+    padding:10px 8px;
+    border-radius:14px;
+    border:2px solid var(--tierra-claro);
+    background:#fff;
+    cursor:pointer;
+    text-align:center;
+    font-weight:600;
+    color:var(--tierra);
+    transition:all 0.15s ease;
+  }
+  .day-chip .chip-main{ display:block; font-size:0.85rem; }
+  .day-chip .chip-date{ display:block; font-size:0.72rem; opacity:0.65; margin-top:2px; }
+
+  .day-chip:hover{ border-color:var(--verde); transform:translateY(-2px); }
+
+  .day-chip.selected{
+    background:var(--verde);
+    border-color:var(--verde-oscuro);
+    color:#fff;
+  }
+  .day-chip.selected .chip-date{ opacity:0.85; }
+
+  .hint{
+    text-align:center;
+    font-size:0.85rem;
+    color:var(--tierra);
+    min-height:18px;
+    margin-bottom:6px;
+    opacity:0;
+    transition:opacity 0.3s ease;
+  }
+  .hint.visible{ opacity:1; }
+
+  .buttons-row{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    margin-top:18px;
+    position:relative;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    border:none;
+    border-radius:16px;
+    padding:14px 20px;
+    font-size:1rem;
+    font-weight:700;
+    cursor:pointer;
+    min-width:150px;
+  }
+
+  .btn-yes{
+    background:var(--verde);
+    color:#fff;
+    box-shadow:0 6px 14px rgba(79,121,66,0.35);
+    transition:transform 0.15s ease, background 0.15s ease;
+  }
+  .btn-yes:hover{ background:var(--verde-oscuro); transform:translateY(-2px); }
+  .btn-yes:active{ transform:translateY(0); }
+
+  .btn-no{
+    background:#fff;
+    color:var(--tierra);
+    border:2px solid var(--tierra-claro);
+    transition:left 0.15s ease-out, top 0.15s ease-out, transform 0.1s ease;
+    z-index:50;
+  }
+  .btn-no.popped{ transform:scale(1.08); }
+
+  .no-caption{
+    text-align:center;
+    font-size:0.8rem;
+    color:#8a7f63;
+    margin-top:14px;
+    font-style:italic;
+  }
+
+  .confirmation{
+    text-align:center;
+    margin-top:10px;
+    opacity:0;
+    transform:scale(0.9);
+    transition:opacity 0.35s ease, transform 0.35s ease;
+    max-height:0;
+    overflow:hidden;
+  }
+  .confirmation.show{
+    opacity:1;
+    transform:scale(1);
+    max-height:400px;
+    margin-top:20px;
+  }
+  .confirm-icon{ font-size:40px; margin-bottom:10px; }
+  .confirm-text{
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--verde-oscuro);
+    line-height:1.4;
+  }
+  .reset-link{
+    display:inline-block;
+    margin-top:14px;
+    font-size:0.85rem;
+    color:var(--tierra);
+    text-decoration:underline;
+    cursor:pointer;
+    background:none;
+    border:none;
+  }
+
+  .hidden{ display:none !important; }
+
+  @media (max-width:380px){
+    .btn{ min-width:130px; padding:12px 14px; font-size:0.92rem; }
+    h1{ font-size:1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="icon-row">🏔️🚵‍♀️🌲</div>
+      <h1>¿Nos vamos de ruta en bici?</h1>
+      <p class="subtitle">Elige el día bueno y prepárate para pedalear 😄</p>
+    </div>
+
+    <div class="day-selector" id="daySelector"></div>
+    <p class="hint" id="hint">Elige un día primero 😊</p>
+
+    <div class="buttons-row" id="buttonsRow">
+      <button class="btn btn-yes" id="yesBtn">Sí, me apunto 🚴</button>
+      <button class="btn btn-no" id="noBtn">No puedo</button>
+    </div>
+    <p class="no-caption">psst... ese botón no funciona, ya lo sabes 😏</p>
+
+    <div class="confirmation" id="confirmation">
+      <div class="confirm-icon">🚵‍♀️🎉</div>
+      <p class="confirm-text" id="confirmText"></p>
+      <button class="reset-link" id="resetBtn">Elegir otro día</button>
+    </div>
+  </div>
+
+<script>
+  // ---------- Generar los días restantes de la semana ----------
+  const dayNames = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const today = new Date();
+  const todayIndex = today.getDay();
+  const daysUntilSunday = (7 - todayIndex) % 7;
+
+  const days = [];
+  for (let i = 0; i <= daysUntilSunday; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const dayName = dayNames[d.getDay()];
+    let mainLabel, confirmPhrase;
+    if (i === 0) { mainLabel = 'Hoy'; confirmPhrase = 'hoy'; }
+    else if (i === 1) { mainLabel = 'Mañana'; confirmPhrase = 'mañana'; }
+    else { mainLabel = dayName; confirmPhrase = `el ${dayName.toLowerCase()}`; }
+
+    days.push({
+      mainLabel,
+      confirmPhrase,
+      dateStr: `${d.getDate()}/${d.getMonth()+1}`
+    });
+  }
+
+  const daySelector = document.getElementById('daySelector');
+  let selectedDay = null;
+
+  days.forEach((day, index) => {
+    const chip = document.createElement('div');
+    chip.className = 'day-chip';
+    chip.innerHTML = `<span class="chip-main">${day.mainLabel}</span><span class="chip-date">${day.dateStr}</span>`;
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      selectedDay = day;
+      hideHint();
+    });
+    daySelector.appendChild(chip);
+  });
+
+  // ---------- Hint ----------
+  const hint = document.getElementById('hint');
+  function showHint(){ hint.classList.add('visible'); }
+  function hideHint(){ hint.classList.remove('visible'); }
+
+  // ---------- Botón "Sí" ----------
+  const yesBtn = document.getElementById('yesBtn');
+  const buttonsRow = document.getElementById('buttonsRow');
+  const confirmation = document.getElementById('confirmation');
+  const confirmText = document.getElementById('confirmText');
+  const resetBtn = document.getElementById('resetBtn');
+
+  yesBtn.addEventListener('click', () => {
+    if (!selectedDay) {
+      daySelector.classList.add('shake');
+      showHint();
+      setTimeout(() => daySelector.classList.remove('shake'), 400);
+      return;
+    }
+    confirmText.textContent = `Sabía que elegirías bien 😉 Nos vemos ${selectedDay.confirmPhrase} para la ruta 🚵`;
+    buttonsRow.classList.add('hidden');
+    daySelector.classList.add('hidden');
+    document.querySelector('.no-caption').classList.add('hidden');
+    hint.classList.add('hidden');
+    confirmation.classList.add('show');
+  });
+
+  resetBtn.addEventListener('click', () => {
+    confirmation.classList.remove('show');
+    buttonsRow.classList.remove('hidden');
+    daySelector.classList.remove('hidden');
+    document.querySelector('.no-caption').classList.remove('hidden');
+  });
+
+  // ---------- Botón "No puedo" que esquiva ----------
+  const noBtn = document.getElementById('noBtn');
+  const noPhrases = ['No puedo','¡No, no, no!','Ni lo intentes 😏','Casi... pero no','Inténtalo de nuevo 🙈','¡Uy, casi! 😜','Nooo 🚫','Ese botón no es lo tuyo 😄'];
+
+  function dist(x1,y1,x2,y2){ return Math.hypot(x1-x2, y1-y2); }
+
+  function dodge(px, py){
+    const rect = noBtn.getBoundingClientRect();
+    const w = rect.width, h = rect.height;
+    const margin = 12;
+    const maxX = Math.max(margin, window.innerWidth - w - margin);
+    const maxY = Math.max(margin, window.innerHeight - h - margin);
+
+    let newX, newY, attempts = 0;
+    do {
+      newX = margin + Math.random() * (maxX - margin);
+      newY = margin + Math.random() * (maxY - margin);
+      attempts++;
+    } while (dist(newX + w/2, newY + h/2, px, py) < 160 && attempts < 12);
+
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+    noBtn.style.margin = '0';
+
+    noBtn.textContent = noPhrases[Math.floor(Math.random() * noPhrases.length)];
+    noBtn.classList.add('popped');
+    setTimeout(() => noBtn.classList.remove('popped'), 150);
+  }
+
+  function checkProximity(x, y){
+    const rect = noBtn.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    if (dist(x, y, cx, cy) < 100) dodge(x, y);
+  }
+
+  document.addEventListener('mousemove', e => checkProximity(e.clientX, e.clientY));
+  document.addEventListener('touchstart', e => {
+    if (e.touches && e.touches[0]) checkProximity(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive:true });
+  document.addEventListener('touchmove', e => {
+    if (e.touches && e.touches[0]) checkProximity(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive:true });
+
+  // Por si acaso alguien lo "toca": no hace nada, solo vuelve a esquivar
+  noBtn.addEventListener('click', e => {
+    e.preventDefault();
+    dodge(e.clientX || window.innerWidth/2, e.clientY || window.innerHeight/2);
+  });
+
+  window.addEventListener('resize', () => {
+    if (noBtn.style.position === 'fixed') {
+      const rect = noBtn.getBoundingClientRect();
+      const maxX = window.innerWidth - rect.width - 12;
+      const maxY = window.innerHeight - rect.height - 12;
+      noBtn.style.left = Math.min(parseFloat(noBtn.style.left), maxX) + 'px';
+      noBtn.style.top = Math.min(parseFloat(noBtn.style.top), maxY) + 'px';
+    }
+  });
+</script>
+</body>
+</html>
